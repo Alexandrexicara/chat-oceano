@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     const arrayBuffer = await entry.arrayBuffer()
     const base64 = Buffer.from(arrayBuffer).toString('base64')
     const dataUrl = `data:${entry.type};base64,${base64}`
-    const safeName = entry.name.replace(/[\\\\/\\0-\\x1f]/g, '_').slice(0, 180) || 'arquivo'
+    const safeName = entry.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 180) || 'arquivo'
 
     return NextResponse.json({
       message: 'Arquivo recebido.',
