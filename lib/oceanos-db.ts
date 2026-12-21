@@ -63,6 +63,11 @@ export async function initOceanosDb() {
     )
   `)
 
+  // Garantir que mídias Base64 não sejam truncadas pelo limite antigo VARCHAR(1000).
+  // ALTER TYPE é idempotente e preserva os dados já existentes.
+  await db.unsafe(`ALTER TABLE oceanos_messages ALTER COLUMN media_url TYPE TEXT`)
+  await db.unsafe(`ALTER TABLE oceanos_messages ALTER COLUMN file_name TYPE TEXT`)
+
   // Índices
   await db.unsafe(`CREATE INDEX IF NOT EXISTS idx_om_sender ON oceanos_messages(sender_id)`).catch(() => {})
   await db.unsafe(`CREATE INDEX IF NOT EXISTS idx_om_receiver ON oceanos_messages(receiver_id)`).catch(() => {})
