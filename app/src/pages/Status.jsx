@@ -123,7 +123,7 @@ export function Status() {
         author: user?.name || 'Você',
         avatar: user?.avatar || '👤',
         content: statusForm.text,
-        type: statusForm.mediaType === 'video' ? 'video' : 'text',
+        type: ['video', 'image', 'audio'].includes(statusForm.mediaType) ? statusForm.mediaType : 'text',
         mediaUrl: mediaUrlFinal,
         mediaType: statusForm.mediaType,
         timestamp: 'agora',
