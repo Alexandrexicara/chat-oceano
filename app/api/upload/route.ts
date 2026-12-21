@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getBucketForContentType, saveMediaObject } from '@/lib/oceanos-storage'
+import { getMediaKindForContentType, saveMediaObject } from '@/lib/oceanos-storage'
 
 export const runtime = 'nodejs'
 
@@ -19,7 +19,7 @@ export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: cors })
 }
 
-// POST /api/upload — salva o arquivo no bucket privado correspondente ao tipo de mídia.
+// POST /api/upload — envia cada mídia para o projeto Neon correspondente ao tipo.
 export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData()
@@ -38,14 +38,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Formato de arquivo não permitido.' }, { status: 415, headers: cors })
     }
 
-    const bucket = getBucketForContentType(entry.type)
+    const kind = getMediaKindForContentType(entry.type)
     const saved = await saveMediaObject({
       body: Buffer.from(await entry.arrayBuffer()),
-      bucket,
+      kind,
       contentType: entry.type,
       fileName: entry.name,
     })
-    const mediaUrl = `/api/media?bucket=${encodeURIComponent(saved.bucket)}&key=${encodeURIComponent(saved.key)}`
+    const mediaUrl = `/api/media?kind=${encodeURIComponent(saved.kind)}&key=${encodeURIComponent(saved.key)}`
 
     return NextResponse.json({
       message: 'Arquivo armazenado com sucesso.',
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
       url: mediaUrl,
       contentType: entry.type,
       size: entry.size,
-      bucket: saved.bucket,
+      storage: saved.kind,
       key: saved.key,
     }, { headers: cors })
   } catch (error: unknown) {
