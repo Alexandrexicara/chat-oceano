@@ -311,7 +311,6 @@ export function Chat() {
   const fileInputRef = useRef(null)
   const audioInputRef = useRef(null)
   const videoRecorderRef = useRef(null)
-  const socketRef = useRef(null)
 
   // Carregar e sincronizar mensagens privadas por polling HTTP.
   // O app Next.js não inicia um servidor Socket.IO próprio; o polling usa a API persistente.
@@ -398,41 +397,7 @@ export function Chat() {
     loadData()
   }, [user, ctxContacts])
 
-  // Configurar WebSocket
-  useEffect(() => {
-    // Socket desabilitado — sem backend separado no Next.js
-    // Mensagens novas chegam via polling ao reabrir o chat
-    socketRef.current = { on: () => {}, disconnect: () => {} }
-    socketRef.current.on('new_message', (message) => {
-      // REMOVIDO: Não processar mensagens do oceano no Chat
-      // O Chat deve mostrar apenas mensagens privadas (is_oceano = false)
-      if (message.is_oceano) {
-        return // Ignorar mensagens do oceano
-      }
-      
-      // Som de mensagem quando recebe nova mensagem privada
-      playBottleSound()
-      
-      if (selectedChat && (message.sender_id === selectedChat.id || message.receiver_id === selectedChat.id)) {
-        // Adicionar ao chat atual
-        setMessages(prev => ({
-          ...prev,
-          [selectedChat.id]: [...(prev[selectedChat.id] || []), {
-            ...message,
-            sender: message.sender_id === user?.id ? 'me' : 'them',
-            senderName: message.sender_name || 'Usuário',
-            time: new Date(message.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-          }]
-        }))
-      }
-    })
-
-    return () => {
-      if (socketRef.current) {
-        socketRef.current.disconnect()
-      }
-    }
-  }, [user, selectedChat])
+  // A sincronização das mensagens é feita pela API via polling acima.
 
   // REMOVIDO: bottlePositions - oceano agora é apenas na página Status
 
