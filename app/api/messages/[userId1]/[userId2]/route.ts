@@ -32,8 +32,8 @@ export async function GET(
       FROM oceanos_messages m
       LEFT JOIN oceanos_users u ON m.sender_id = u.id
       WHERE m.is_oceano = false
-        AND ((m.sender_id = ${id1} AND m.receiver_id = ${id2})
-          OR (m.sender_id = ${id2} AND m.receiver_id = ${id1}))
+        AND ((m.sender_id::text = ${id1} AND m.receiver_id::text = ${id2})
+          OR (m.sender_id::text = ${id2} AND m.receiver_id::text = ${id1}))
       ORDER BY m.created_at ASC
     `
     return NextResponse.json(result, { headers: cors })
