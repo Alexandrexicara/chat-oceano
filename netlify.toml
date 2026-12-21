@@ -1,0 +1,8 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Encaminha todas as rotas da API para o backend no Render.
+[[redirects]]
+  from = "/api/*"
+  to = "https://chat-oceano-xvoq.onrender.com/api/:splat"
+  status = 200
+  force = true
