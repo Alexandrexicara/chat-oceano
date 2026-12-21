@@ -1,20 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createMediaDownloadUrl, storageBuckets } from '@/lib/oceanos-storage'
+import { createMediaDownloadUrl, isMediaKind } from '@/lib/oceanos-storage'
 
 export const runtime = 'nodejs'
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url)
-    const bucket = searchParams.get('bucket') || ''
+    const kind = searchParams.get('kind') || ''
     const key = searchParams.get('key') || ''
-    const allowedBuckets = Object.values(storageBuckets())
 
-    if (!allowedBuckets.includes(bucket) || !key || key.length > 1024 || key.startsWith('/') || key.includes('..')) {
+    if (!isMediaKind(kind) || !key || key.length > 1024 || key.startsWith('/') || key.includes('..')) {
       return NextResponse.json({ error: 'Arquivo não encontrado.' }, { status: 404 })
     }
 
-    const signedUrl = createMediaDownloadUrl(bucket, key, 900)
+    const signedUrl = createMediaDownloadUrl(kind, key, 900)
     return NextResponse.redirect(signedUrl, { status: 302 })
   } catch (error) {
     console.error('GET /api/media error:', error)
