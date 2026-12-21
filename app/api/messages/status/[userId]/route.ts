@@ -23,7 +23,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ use
     const uid = userId
 
     // IDs do usuário + contatos
-    const contacts = await db`SELECT contact_id FROM oceanos_contacts WHERE user_id = ${uid}`
+    const contacts = await db`SELECT contact_id FROM oceanos_contacts WHERE user_id::text = ${uid}`
     const contactIds = contacts.map((c: { contact_id: number }) => c.contact_id)
     const allowedIds = [uid, ...contactIds]
 
