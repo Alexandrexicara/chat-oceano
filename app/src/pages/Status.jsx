@@ -21,91 +21,49 @@ export function Status() {
   const [publishing, setPublishing] = useState(false) // Loading do botão publicar
   const socketRef = useRef(null)
 
-  // Carregar status REAIS do banco de dados
+  // Carregar e atualizar status automaticamente. A API retorna o usuário e seus contatos.
   useEffect(() => {
+    if (!user?.id) {
+      setLoading(false)
+      return
+    }
+
+    let active = true
     const loadStatuses = async () => {
-      if (!user?.id) return
       try {
-        // Buscar status do usuário + contatos (não todo o oceano)
-        const oceanoMessages = await getStatusMessages(user.id)
-        
-        // Transformar em formato de status
-        const realStatuses = oceanoMessages.map(msg => ({
+        const rows = await getStatusMessages(user.id)
+        if (!active) return
+        const realStatuses = (Array.isArray(rows) ? rows : []).map(msg => ({
           id: msg.id,
           author: msg.sender_name || 'Usuário',
           avatar: msg.sender_avatar || '👤',
-          content: msg.text,
-          type: msg.media_type === 'video' ? 'video' : msg.media_type === 'image' ? 'image' : 'text',
+          content: msg.text || '',
+          type: msg.media_type === 'video' ? 'video' : msg.media_type === 'image' ? 'image' : msg.media_type === 'audio' ? 'audio' : 'text',
           mediaUrl: msg.media_url,
           mediaType: msg.media_type,
-          timestamp: new Date(msg.created_at).toLocaleString('pt-BR', { 
-            day: '2-digit', 
-            month: '2-digit',
-            hour: '2-digit', 
-            minute: '2-digit' 
+          timestamp: new Date(msg.created_at).toLocaleString('pt-BR', {
+            day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
           }),
           views: msg.views || 0,
           likes: msg.likes || 0,
           liked: false,
           sender_id: msg.sender_id,
         }))
-        
         setStatuses(realStatuses)
-        setLoading(false)
       } catch (error) {
-        console.error('❌ Erro ao carregar status:', error)
-        setLoading(false)
+        console.error('Erro ao carregar status:', error)
+      } finally {
+        if (active) setLoading(false)
       }
     }
 
     loadStatuses()
-  }, [user?.id])
-
-  // Configurar WebSocket para receber mensagens do oceano em tempo real
-  useEffect(() => {
-    // Socket.io só conecta se houver backend separado (produção com Render)
-    // No Next.js standalone não há socket server — o polling via HTTP é suficiente
-    socketRef.current = { on: () => {}, disconnect: () => {} }
-    
-    socketRef.current.on('new_message', (message) => {
-      // Processar apenas mensagens do oceano (is_oceano = true)
-      if (!message.is_oceano) {
-        return // Ignorar mensagens privadas
-      }
-      
-      // Som de garrafa quando recebe novo status
-      playBottleSound()
-      
-      // Adicionar novo status ao topo da lista
-      const newStatus = {
-        id: message.id,
-        author: message.sender_name || 'Usuário',
-        avatar: message.sender_avatar || '👤',
-        content: message.text,
-        type: message.media_type === 'video' ? 'video' : 'text',
-        mediaUrl: message.media_url,
-        mediaType: message.media_type,
-        timestamp: new Date(message.created_at).toLocaleString('pt-BR', { 
-          day: '2-digit', 
-          month: '2-digit',
-          hour: '2-digit', 
-          minute: '2-digit' 
-        }),
-        views: message.views || 0,
-        likes: message.likes || 0,
-        liked: false,
-        sender_id: message.sender_id,
-      }
-      
-      setStatuses(prev => [newStatus, ...prev])
-    })
-
+    const intervalId = setInterval(loadStatuses, 6000)
     return () => {
-      if (socketRef.current) {
-        socketRef.current.disconnect()
-      }
+      active = false
+      clearInterval(intervalId)
     }
-  }, [])
+  }, [user?.id])
 
   const handleCreateStatus = async (e) => {
     e.preventDefault()
