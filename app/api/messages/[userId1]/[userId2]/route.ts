@@ -21,8 +21,11 @@ export async function GET(
     await ensureInit()
     const db = getDb()
     const { userId1, userId2 } = await params
-    const id1 = Number(userId1)
-    const id2 = Number(userId2)
+    if (!/^\\d+$/.test(userId1) || !/^\\d+$/.test(userId2) || userId1 === userId2) {
+      return NextResponse.json({ error: 'Identificadores de conversa inválidos.' }, { status: 400, headers: cors })
+    }
+    const id1 = userId1
+    const id2 = userId2
 
     const result = await db`
       SELECT m.*, u.name AS sender_name, u.avatar AS sender_avatar
