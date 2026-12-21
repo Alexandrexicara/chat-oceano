@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getDb, initOceanosDb } from '@/lib/oceanos-db'
+import { getDb } from '@/lib/oceanos-db'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -9,7 +9,6 @@ const corsHeaders = {
 
 export async function GET() {
   try {
-    await initOceanosDb()
     await getDb()`SELECT 1`
     return NextResponse.json(
       { success: true, data: { message: 'ok', database: 'connected' } },
