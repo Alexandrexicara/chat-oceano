@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { Header, Container, Card, Button, Input, Badge } from '../components/BaseComponents'
 import { theme } from '../styles/theme'
@@ -19,7 +19,6 @@ export function Status() {
   const [statuses, setStatuses] = useState([]) // REMOVIDO: dados mockados - agora vem do banco
   const [loading, setLoading] = useState(true)
   const [publishing, setPublishing] = useState(false) // Loading do botão publicar
-  const socketRef = useRef(null)
 
   // Carregar e atualizar status automaticamente. A API retorna o usuário e seus contatos.
   useEffect(() => {
