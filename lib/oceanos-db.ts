@@ -67,6 +67,7 @@ export async function initOceanosDb() {
   // ALTER TYPE é idempotente e preserva os dados já existentes.
   await db.unsafe(`ALTER TABLE oceanos_messages ALTER COLUMN media_url TYPE TEXT`)
   await db.unsafe(`ALTER TABLE oceanos_messages ALTER COLUMN file_name TYPE TEXT`)
+  await db.unsafe(`ALTER TABLE oceanos_users ALTER COLUMN avatar TYPE TEXT`)
 
   // Índices
   await db.unsafe(`CREATE INDEX IF NOT EXISTS idx_om_sender ON oceanos_messages(sender_id)`).catch(() => {})
