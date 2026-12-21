@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getBucketForContentType, saveMediaObject } from '@/lib/oceanos-storage'
+
+export const runtime = 'nodejs'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -16,8 +19,7 @@ export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: cors })
 }
 
-// O armazenamento atual usa Data URL persistida no PostgreSQL.
-// O limite é mantido explícito até existir um serviço de objetos configurado.
+// POST /api/upload — salva o arquivo no bucket privado correspondente ao tipo de mídia.
 export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData()
@@ -36,22 +38,32 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Formato de arquivo não permitido.' }, { status: 415, headers: cors })
     }
 
-    const arrayBuffer = await entry.arrayBuffer()
-    const base64 = Buffer.from(arrayBuffer).toString('base64')
-    const dataUrl = `data:${entry.type};base64,${base64}`
-    const safeName = entry.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 180) || 'arquivo'
+    const bucket = getBucketForContentType(entry.type)
+    const saved = await saveMediaObject({
+      body: Buffer.from(await entry.arrayBuffer()),
+      bucket,
+      contentType: entry.type,
+      fileName: entry.name,
+    })
+    const mediaUrl = `/api/media?bucket=${encodeURIComponent(saved.bucket)}&key=${encodeURIComponent(saved.key)}`
 
     return NextResponse.json({
-      message: 'Arquivo recebido.',
-      filename: safeName,
-      path: dataUrl,
-      url: dataUrl,
+      message: 'Arquivo armazenado com sucesso.',
+      filename: entry.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 180),
+      path: mediaUrl,
+      url: mediaUrl,
       contentType: entry.type,
       size: entry.size,
+      bucket: saved.bucket,
+      key: saved.key,
     }, { headers: cors })
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : String(error)
     console.error('POST /api/upload error:', msg)
-    return NextResponse.json({ error: 'Não foi possível processar o arquivo.' }, { status: 500, headers: cors })
+    return NextResponse.json({
+      error: msg.includes('não configurado')
+        ? 'O armazenamento de mídia ainda não está configurado no servidor.'
+        : 'Não foi possível salvar o arquivo no armazenamento.',
+    }, { status: 500, headers: cors })
   }
 }
