@@ -19,9 +19,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ use
     await ensureInit()
     const db = getDb()
     const { userId } = await params
-    const uid = Number(userId)
-
-    if (isNaN(uid)) return NextResponse.json([], { headers: cors })
+    if (!/^[0-9]+$/.test(userId)) return NextResponse.json({ error: 'Identificador inválido.' }, { status: 400, headers: cors })
+    const uid = userId
 
     // IDs do usuário + contatos
     const contacts = await db`SELECT contact_id FROM oceanos_contacts WHERE user_id = ${uid}`
@@ -33,7 +32,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ use
       FROM oceanos_messages m
       LEFT JOIN oceanos_users u ON m.sender_id = u.id
       WHERE m.is_oceano = true
-        AND m.sender_id = ANY(${allowedIds})
+        AND m.sender_id::text = ANY(${allowedIds})
         AND m.created_at > NOW() - INTERVAL '7 days'
       ORDER BY m.created_at DESC
       LIMIT 50
