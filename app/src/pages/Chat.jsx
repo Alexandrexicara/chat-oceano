@@ -313,39 +313,50 @@ export function Chat() {
   const videoRecorderRef = useRef(null)
   const socketRef = useRef(null)
 
-  // Carregar mensagens do chat quando selecionar um contato
+  // Carregar e sincronizar mensagens privadas por polling HTTP.
+  // O app Next.js não inicia um servidor Socket.IO próprio; o polling usa a API persistente.
   useEffect(() => {
+    if (!selectedChat?.id || !user?.id) return
+
+    let active = true
     const loadChatMessages = async () => {
-      if (!selectedChat || !user?.id) return
-      
       try {
-        console.log(`📥 Carregando mensagens do chat com ${selectedChat.name}...`)
         const chatMessages = await getMessages(user.id, selectedChat.id)
-        
-        if (chatMessages.length > 0) {
-          const formattedMessages = chatMessages.map(msg => ({
-            id: msg.id,
-            sender: msg.sender_id === user.id ? 'me' : 'them',
-            senderName: msg.sender_id === user.id ? (user.name || 'Você') : selectedChat.name,
-            text: msg.text,
-            time: new Date(msg.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-            mediaUrl: msg.media_url,
-            mediaType: msg.media_type,
-          }))
-          
-          setMessages(prev => ({
-            ...prev,
-            [selectedChat.id]: formattedMessages,
-          }))
-          console.log(`✅ ${formattedMessages.length} mensagens carregadas!`)
-        }
+        if (!active) return
+
+        const formattedMessages = (Array.isArray(chatMessages) ? chatMessages : []).map(msg => ({
+          id: msg.id,
+          sender: String(msg.sender_id) === String(user.id) ? 'me' : 'them',
+          senderName: String(msg.sender_id) === String(user.id) ? (user.name || 'Você') : (msg.sender_name || selectedChat.name),
+          text: msg.text || '',
+          time: new Date(msg.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          mediaUrl: msg.media_url,
+          mediaType: msg.media_type,
+          fileName: msg.file_name,
+          createdAt: msg.created_at,
+        }))
+
+        setMessages(prev => {
+          const previous = prev[selectedChat.id] || []
+          const previousIds = new Set(previous.map(item => String(item.id)))
+          const hasNewIncoming = formattedMessages.some(item =>
+            item.sender === 'them' && !previousIds.has(String(item.id))
+          )
+          if (hasNewIncoming) playBottleSound()
+          return { ...prev, [selectedChat.id]: formattedMessages }
+        })
       } catch (error) {
-        console.error('❌ Erro ao carregar mensagens do chat:', error)
+        console.error('Erro ao sincronizar mensagens:', error)
       }
     }
-    
+
     loadChatMessages()
-  }, [selectedChat, user])
+    const intervalId = setInterval(loadChatMessages, 3000)
+    return () => {
+      active = false
+      clearInterval(intervalId)
+    }
+  }, [selectedChat?.id, user?.id, user?.name])
 
   // Pontuar acesso diário ao entrar no Chat
   useEffect(() => {
