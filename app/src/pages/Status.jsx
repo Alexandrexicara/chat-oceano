@@ -101,7 +101,8 @@ export function Status() {
           console.log('✅ Mídia enviada para o servidor:', mediaUrlFinal)
         } catch (error) {
           console.error('❌ Erro ao fazer upload da mídia:', error)
-          // Continua mesmo sem upload - usa URL temporária
+          // Não persistir blob: URLs: elas só existem no navegador que gravou a mídia.
+          throw error
         }
       }
       
