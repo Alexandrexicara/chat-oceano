@@ -7,6 +7,7 @@ import { useCDCoin, CDCoinDisplay } from '../hooks/useCDCoin'
 import { theme } from '../styles/theme'
 import { playMessageSound, playBottleSound } from '../utils/sounds'
 import { getMessages, sendMessage as sendApiMessage, uploadFile } from '../services/api'
+import { AgoraCall } from '../components/AgoraCall'
 
 // Componente para gravar áudio
 function AudioRecorder({ onRecordingComplete }) {
@@ -876,6 +877,7 @@ export function Chat() {
                     @{selectedChat.username} • {selectedChat.status}
                   </p>
                 </div>
+                <AgoraCall user={user} contact={selectedChat} />
               </div>
 
               {/* Área de mensagens do chat */}
