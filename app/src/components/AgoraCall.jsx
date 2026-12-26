@@ -1,7 +1,21 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import AgoraRTC from 'agora-rtc-sdk-ng'
+
+function loadAgoraSdk() {
+  if (typeof window === 'undefined') return Promise.reject(new Error('Agora só pode ser carregado no navegador'))
+  if (window.AgoraRTC) return Promise.resolve(window.AgoraRTC)
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script')
+    script.src = 'https://download.agora.io/sdk/release/AgoraRTC_N-4.24.10.js'
+    script.async = true
+    script.onload = () => window.AgoraRTC
+      ? resolve(window.AgoraRTC)
+      : reject(new Error('O SDK Agora não carregou corretamente'))
+    script.onerror = () => reject(new Error('Não foi possível carregar o SDK Agora'))
+    document.head.appendChild(script)
+  })
+}
 
 export function AgoraCall({ user, contact }) {
   const [call, setCall] = useState(null)
@@ -49,6 +63,7 @@ export function AgoraCall({ user, contact }) {
       const tokenData = await tokenResponse.json()
       if (!tokenResponse.ok) throw new Error(tokenData.error || 'Não foi possível autorizar a chamada')
 
+      const AgoraRTC = await loadAgoraSdk()
       const client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' })
       clientRef.current = client
       client.on('user-published', async (remoteUser, mediaType) => {
