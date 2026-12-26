@@ -75,7 +75,8 @@
     "vaul": "^1.1.2",
     "zod": "^3.24.1",
     "zustand": "^5.0.11",
-    "agentation": "^2.3.3"
+    "agentation": "^2.3.3",
+    "agora-access-token": "^2.0.4"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260810.1",
