@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { RtcRole, RtcTokenBuilder } from 'agora-access-token'
+import { RtcTokenBuilder, Role } from '../../../../lib/agora/src/RtcTokenBuilder2'
 import { getDb, initOceanosDb } from '@/lib/oceanos-db'
 
 export const runtime = 'nodejs'
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
       appCertificate,
       channelName,
       userId,
-      RtcRole.PUBLISHER,
+      Role.PUBLISHER,
       expiresInSeconds,
       expiresInSeconds
     )
