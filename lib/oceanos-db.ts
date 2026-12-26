@@ -63,6 +63,20 @@ export async function initOceanosDb() {
     )
   `)
 
+  await db.unsafe(`
+    CREATE TABLE IF NOT EXISTS oceanos_calls (
+      id BIGSERIAL PRIMARY KEY,
+      caller_id BIGINT NOT NULL REFERENCES oceanos_users(id),
+      callee_id BIGINT NOT NULL REFERENCES oceanos_users(id),
+      media_mode VARCHAR(10) NOT NULL CHECK (media_mode IN ('audio', 'video')),
+      status VARCHAR(20) NOT NULL DEFAULT 'ringing' CHECK (status IN ('ringing', 'accepted', 'rejected', 'ended')),
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `)
+  await db.unsafe(`CREATE INDEX IF NOT EXISTS idx_oceanos_calls_callee_status ON oceanos_calls(callee_id, status)`)
+  await db.unsafe(`CREATE INDEX IF NOT EXISTS idx_oceanos_calls_caller_status ON oceanos_calls(caller_id, status)`)
+
   // Índices
   await db.unsafe(`CREATE INDEX IF NOT EXISTS idx_om_sender ON oceanos_messages(sender_id)`).catch(() => {})
   await db.unsafe(`CREATE INDEX IF NOT EXISTS idx_om_receiver ON oceanos_messages(receiver_id)`).catch(() => {})
