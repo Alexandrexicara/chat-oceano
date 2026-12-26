@@ -48,8 +48,8 @@ export async function POST(req: NextRequest) {
       channelName,
       userId,
       RtcRole.PUBLISHER,
-      now + expiresInSeconds,
-      now + expiresInSeconds
+      expiresInSeconds,
+      expiresInSeconds
     )
 
     return NextResponse.json({
