@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
       JOIN oceanos_users caller ON caller.id = c.caller_id
       JOIN oceanos_users callee ON callee.id = c.callee_id
       WHERE (c.caller_id = ${userId} OR c.callee_id = ${userId})
-        AND c.status IN ('ringing', 'accepted')
+        AND c.status IN ('ringing', 'accepted', 'rejected', 'ended')
         AND c.created_at > NOW() - INTERVAL '15 minutes'
       ORDER BY c.created_at DESC
       LIMIT 10
