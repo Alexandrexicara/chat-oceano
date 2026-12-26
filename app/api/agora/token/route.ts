@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { RtcTokenBuilder, Role } from '../../../../lib/agora/src/RtcTokenBuilder2'
+const { RtcTokenBuilder, Role } = require('../../../../lib/agora/src/RtcTokenBuilder2')
 import { getDb, initOceanosDb } from '@/lib/oceanos-db'
 
 export const runtime = 'nodejs'
