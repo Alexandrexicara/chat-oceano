@@ -13,6 +13,7 @@ export function AgoraCall({ user, contact }) {
   const clientRef = useRef(null)
   const tracksRef = useRef([])
   const joinedRef = useRef(false)
+  const joinAttemptRef = useRef(null)
   const callRef = useRef(null)
   const remoteUsersRef = useRef(new Set())
 
@@ -34,7 +35,8 @@ export function AgoraCall({ user, contact }) {
   }, [])
 
   const joinCall = useCallback(async (activeCall) => {
-    if (joinedRef.current || joining) return
+    if (joinedRef.current || joining || joinAttemptRef.current === String(activeCall.id)) return
+    joinAttemptRef.current = String(activeCall.id)
     setJoining(true)
     setError('')
     try {
@@ -98,6 +100,7 @@ export function AgoraCall({ user, contact }) {
     }
     await stopMedia()
     setCall(null)
+    joinAttemptRef.current = null
     setIncoming(null)
     setMuted(false)
     setCameraOff(false)
@@ -122,6 +125,7 @@ export function AgoraCall({ user, contact }) {
           if (latest && latest.status !== active.status) {
             if (latest.status === 'rejected' || latest.status === 'ended') {
               await stopMedia()
+              joinAttemptRef.current = null
               if (alive) setCall(null)
             } else {
               setCall(latest)
