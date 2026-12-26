@@ -675,6 +675,7 @@ export function Chat() {
           >
             📱 WhatsApp
           </Button>
+          <AgoraCall user={user} contact={selectedChat} />
           <Button variant="secondary" onClick={logout}>
             Sair
           </Button>
@@ -877,7 +878,6 @@ export function Chat() {
                     @{selectedChat.username} • {selectedChat.status}
                   </p>
                 </div>
-                <AgoraCall user={user} contact={selectedChat} />
               </div>
 
               {/* Área de mensagens do chat */}
