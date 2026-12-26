@@ -214,14 +214,16 @@ export function AgoraCall({ user, contact }) {
 
   return (
     <>
-      <div style={{ display: 'flex', gap: 6, marginLeft: 'auto', alignItems: 'center' }}>
-        <button type="button" onClick={() => startCall('audio')} disabled={!!call || !!incoming}
-          title="Ligar por áudio" aria-label="Ligar por áudio"
-          style={actionButtonStyle}>📞</button>
-        <button type="button" onClick={() => startCall('video')} disabled={!!call || !!incoming}
-          title="Ligar por vídeo" aria-label="Ligar por vídeo"
-          style={actionButtonStyle}>🎥</button>
-      </div>
+      {contact && (
+        <div style={{ display: 'flex', gap: 6, marginLeft: 'auto', alignItems: 'center' }}>
+          <button type="button" onClick={() => startCall('audio')} disabled={!!call || !!incoming}
+            title="Ligar por áudio" aria-label="Ligar por áudio"
+            style={actionButtonStyle}>📞</button>
+          <button type="button" onClick={() => startCall('video')} disabled={!!call || !!incoming}
+            title="Ligar por vídeo" aria-label="Ligar por vídeo"
+            style={actionButtonStyle}>🎥</button>
+        </div>
+      )}
 
       {incoming && !call && (
         <div style={overlayStyle}>
