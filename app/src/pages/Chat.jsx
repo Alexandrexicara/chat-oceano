@@ -7,6 +7,7 @@ import { useCDCoin, CDCoinDisplay } from '../hooks/useCDCoin'
 import { theme } from '../styles/theme'
 import { playMessageSound, playBottleSound } from '../utils/sounds'
 import { getMessages, sendMessage as sendApiMessage, uploadFile } from '../services/api'
+import { AgoraCall } from '../components/AgoraCall'
 
 // Componente para gravar áudio
 function AudioRecorder({ onRecordingComplete }) {
@@ -674,6 +675,7 @@ export function Chat() {
           >
             📱 WhatsApp
           </Button>
+          <AgoraCall user={user} contact={selectedChat} />
           <Button variant="secondary" onClick={logout}>
             Sair
           </Button>
