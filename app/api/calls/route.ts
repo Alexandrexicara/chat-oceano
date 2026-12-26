@@ -71,6 +71,7 @@ export async function POST(req: NextRequest) {
     const active = await db`
       SELECT id FROM oceanos_calls
       WHERE status IN ('ringing', 'accepted')
+        AND created_at > NOW() - INTERVAL '15 minutes'
         AND (caller_id IN (${callerId}, ${calleeId}) OR callee_id IN (${callerId}, ${calleeId}))
         AND created_at > NOW() - INTERVAL '15 minutes'
       LIMIT 1
