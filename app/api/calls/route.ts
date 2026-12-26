@@ -17,6 +17,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'userId inválido' }, { status: 400 })
     }
     const db = getDb()
+    await db`UPDATE oceanos_calls SET status = 'ended', updated_at = NOW() WHERE status = 'ringing' AND created_at < NOW() - INTERVAL '60 seconds'`
     const calls = await db`
       SELECT c.*, caller.name AS caller_name, caller.username AS caller_username,
              callee.name AS callee_name, callee.username AS callee_username
@@ -66,6 +67,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'A chamada só pode ser feita entre contatos' }, { status: 403 })
     }
 
+    await db`UPDATE oceanos_calls SET status = 'ended', updated_at = NOW() WHERE status = 'ringing' AND created_at < NOW() - INTERVAL '60 seconds'`
     const active = await db`
       SELECT id FROM oceanos_calls
       WHERE status IN ('ringing', 'accepted')
